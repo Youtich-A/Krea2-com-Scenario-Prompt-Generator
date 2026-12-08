@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K2 场景台 · 环境向导</title>
+<style>
+  :root{color-scheme:dark;--ink:#efede9;--bg:#131516;--panel:#1c1f21;--line:#3b4042;--muted:#aeb5b7;--accent:#e0c079;--error:#f3a299;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:880px;margin:auto;padding:24px 18px 70px}
+  header,section{margin-bottom:16px}section{padding:16px 19px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  h1,h2,h3,p{margin:.35rem 0}h1{font-size:clamp(1.45rem,5vw,2.3rem)}h2{font-size:1.1rem}h3{font-size:1rem}p,.hint{color:var(--muted)}
+  a{color:var(--accent)}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0}
+  input,select,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);padding:6px 9px;border-radius:6px}
+  input:not([type=checkbox]),select{width:100%;display:block}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:650}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}details{margin-top:12px}summary{cursor:pointer}
+  #status{position:sticky;bottom:0;padding:10px 13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--ink);overflow-wrap:anywhere}
+  #status.error{color:var(--error)}.risk{border-left:3px solid var(--accent);padding-left:10px}.warn{color:var(--error);margin:.35em 0;padding-left:1.4em}
+</style>
+</head>
+<body><main>
+  <header><h1>配置本机场景台</h1><p>连接一个本机 Qwen，即可用中文生成构图卡和英文提示词。ComfyUI 可选。</p></header>
+  <section aria-labelledby="hardware-title">
+    <h2 id="hardware-title">硬件与建议</h2>
+    <p id="hardware">正在检测处理器、内存、显存和磁盘…</p><ul id="warnings" class="warn"></ul>
+    <p class="risk">本地推理会增加发热、功耗和内存占用。首次用短输入和建议配置试跑。出现异常高温、卡死或自动关机时停止，检查散热并关闭其他重负载应用。后台同时跑 ComfyUI 时要给两个程序分别留出资源。</p>
+    <button type="button" id="refresh">重新检测</button>
+  </section>
+  <section aria-labelledby="model-title">
+    <h2 id="model-title">连接 Qwen</h2>
+    <p>已用 llama.cpp、Ollama 或其他 OpenAI 兼容后端启动模型时，可以先检测常用本机端口。连接会试跑一次结构化 JSON。</p>
+    <div class="row"><button type="button" id="detect">自动查找已运行的 Qwen</button></div>
+    <div class="fields">
+      <label>本机模型 API<input id="model-url" type="url" value="http://127.0.0.1:8080"></label>
+      <label>模型 ID（留空自动识别 Qwen）<input id="model-id" autocomplete="off"></label>
+      <label>API 令牌（可选，只存当前进程）<input id="model-key" type="password" autocomplete="off"></label>
+    </div>
+    <button type="button" id="connect" class="primary">连接并验证</button>
+    <details id="local-gguf" open>
+      <summary>使用 GGUF 文件或下载模型</summary>
+      <p>内置下载与启动支持 Windows x64。其他平台可以先启动兼容服务，再用上面的 API 地址连接。</p>
+      <div class="fields">
+        <label>模型文件路径（留空用已下载模型）<input id="model-file" placeholder="粘贴本机 .gguf 文件的完整路径"></label>
+        <label>llama-server.exe 路径（留空用已安装运行时）<input id="runtime-file" placeholder="粘贴本机可执行文件路径"></label>
+        <label>运行方式<select id="mode"><option value="cpu">CPU</option><option value="vulkan">Vulkan GPU</option></select></label>
+        <label>上下文<select id="context"><option value="4096">4096</option><option value="8192">8192</option></select></label>
+      </div>
+      <label><input type="checkbox" id="low-ack"> 低内存或未检出足够显存时，我已核实配置并了解启动风险</label>
+      <div class="row">
+        <button type="button" id="runtime">下载所选 Windows 运行时</button>
+        <button type="button" class="primary" id="managed">启动并验证本机 GGUF</button>
+      </div>
+      <p>推荐下载 Qwen3.5-4B Q4_K_M，约 2.74 GB。权重来自 Unsloth 的量化发布。Hugging Face 和 ModelScope 是第三方服务，线路、条款和可用性由其各自管理。启动器仅在你点击并确认后下载，完成后校验固定 SHA-256。</p>
+      <div class="row"><button type="button" id="hf">从 Hugging Face 下载</button><button type="button" id="ms">从 ModelScope 下载（国内）</button></div>
+    </details>
+  </section>
+  <section id="comfy" aria-labelledby="comfy-title">
+    <h2 id="comfy-title">连接 ComfyUI（可选）</h2>
+    <p>填写本机地址后可以一键检测。要从场景台导出文件，再填包含 main.py 与 custom_nodes 的程序目录。</p>
+    <div class="fields">
+      <label>ComfyUI 本机地址<input id="comfy-url" type="url" value="http://127.0.0.1:8188"></label>
+      <label>ComfyUI 程序目录（可选）<input id="comfy-folder"></label>
+    </div>
+    <div class="row"><button type="button" id="comfy-connect">一键连接</button><button type="button" id="bridge" disabled>安装可选场景读取节点</button></div>
+    <p>节点安装后需要重启 ComfyUI。也可直接复制提示词到工作流。连接、导出和安装节点都不会提交生图任务。</p>
+  </section>
+  <div class="row"><a href="/studio" id="enter">进入场景台（可手动编辑）</a></div>
+  <div id="status" role="status">正在检查设置…</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const value = id => get(id).value.trim();
+let capable = false, current = {}, active = false, opening = false, submitting = false, revision = 0;
+const managedIds = ['runtime','managed','hf','ms'];
+async function request(path, data) {
+  const r = await fetch(path, data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {});
+  const result = await r.json();
+  if (!r.ok) throw new Error(result.error || '本机请求失败。');
+  return result;
+}
+function show(message, error=false){ get('status').textContent=message; get('status').classList.toggle('error',error); }
+function update(state) {
+  current=state;
+  show(state.message,state.error);
+  for (const id of ['detect','connect','comfy-connect']) get(id).disabled=active;
+  for (const id of managedIds) get(id).disabled=active || !capable;
+  get('bridge').disabled=active || !state.comfy_export;
+  get('enter').textContent=state.ready?'进入场景台':'进入场景台（可手动编辑）';
+  if(state.model_installed) get('model-file').placeholder='已检测到经校验的下载模型';
+}
+async function poll() {
+  try {
+    const requested = revision;
+    if (!submitting) {
+      const result = await request('/api/setup');
+      if (requested === revision) {
+        active = result.busy;
+        update(result);
+        if (!active && result.ready && opening && !result.error) location.assign('/studio');
+        if (!active) opening=false;
+      }
+    }
+  } catch(e){ if(!submitting){active=false; show(e.message,true);} }
+  setTimeout(poll,active?600:2500);
+}
+async function start(path, data={}, shouldOpen=false) {
+  if(active) return;
+  revision++;
+  submitting=true;
+  active=true;
+  opening=shouldOpen;
+  update({...current,message:'正在处理…'});
+  try{ update(await request('/api/setup/'+path,data)); }
+  catch(e){ active=false; opening=false; update({...current,message:e.message,error:true}); }
+  finally{ submitting=false; }
+}
+async function inspect() {
+  try {
+    const h=await request('/api/hardware');
+    capable=h.managed_windows;
+    const gpu=h.gpus.map(g=>g.name+' · 可用显存 '+Math.round(g.free_mib/102.4)/10+' GiB').join(' / ');
+    get('hardware').textContent=h.cpu+' · '+h.threads+' 个逻辑处理器 · 内存 '+(h.ram_gib||'未检出')+' GiB · 可用 '+(h.ram_free_gib||'未检出')+
+      ' GiB · 磁盘可用 '+h.disk_free_gib+' GiB。'+(gpu||'未检测到可报告显存的 NVIDIA GPU。')+
+      ' 建议 '+(h.mode==='vulkan'?'Vulkan':'CPU')+' / '+h.ctx+' 上下文。';
+    get('warnings').replaceChildren(...h.warnings.map(note=>{const li=document.createElement('li');li.textContent=note;return li;}));
+    get('mode').value=h.mode; get('context').value=String(h.ctx);
+    update(current);
+  } catch(e){get('hardware').textContent=e.message;}
+}
+get('refresh').onclick=inspect;
+get('detect').onclick=()=>start('detect',{},true);
+get('connect').onclick=()=>{const key=value('model-key');get('model-key').value='';start('connect',{url:value('model-url'),model:value('model-id'),key},true);};
+get('managed').onclick=()=>start('managed',{mode:value('mode'),ctx:Number(value('context')),model_path:value('model-file'),runtime_path:value('runtime-file'),low_ack:get('low-ack').checked},true);
+get('runtime').onclick=()=>{if(confirm('从 llama.cpp 的 GitHub Release 下载并校验所选运行时？')) start('download',{kind:'runtime',source:value('mode')});};
+for(const [id,source] of [['hf','huggingface'],['ms','modelscope']]) get(id).onclick=()=>{
+  if(confirm('即将用所选第三方服务下载约 2.74 GB 的 Qwen 权重。服务将看到本次网络请求。确认后开始，并校验 SHA-256。')) start('download',{kind:'model',source});
+};
+get('comfy-connect').onclick=()=>start('comfy',{url:value('comfy-url'),folder:value('comfy-folder')});
+get('bridge').onclick=()=>{if(confirm('将本项目自带的场景读取节点写入已选择的 ComfyUI 目录。确认安装？')) start('bridge');};
+inspect(); poll();
+</script>
+</body></html>
