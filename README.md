@@ -4,11 +4,13 @@
 
 ## 安装与启动
 
+[下载 Windows x64 安装包](https://github.com/Youtich-A/Krea2-com-Scenario-Prompt-Generator/releases/latest/download/Krea2-com-Scenario-Prompt-Generator-win-x64.zip) · [查看发布记录](https://github.com/Youtich-A/Krea2-com-Scenario-Prompt-Generator/releases)
+
 1. Windows x64 用户解压 `Krea2-com-Scenario-Prompt-Generator-win-x64.zip`，双击其中的 EXE 或 `Start.cmd`。
 2. 浏览器会打开本机向导。参考内存、显存和磁盘检查，连接已运行的本地 Qwen，或者指定 GGUF 和 llama.cpp。也可以在向导里选择下载源。
 3. 连接测试通过后进入场景台。ComfyUI 为可选项。你可以复制提示词，也可以连接 ComfyUI 后使用自带的场景读取节点。
 
-Windows EXE 未做代码签名。下载后可用发布目录的 `SHA256SUMS.txt` 核对文件，或从源码自行构建。启动窗口显示实际本机地址，关闭窗口会停止场景台。
+Windows EXE 未做代码签名。启动窗口显示实际本机地址，关闭窗口会停止场景台。下载后可用校验文件核对完整性。 [SHA-256 校验文件](https://github.com/Youtich-A/Krea2-com-Scenario-Prompt-Generator/releases/latest/download/SHA256SUMS.txt)
 
 [详细操作手册](docs/USER_GUIDE.md) · [架构、数据与发布检查](docs/ARCHITECTURE.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
