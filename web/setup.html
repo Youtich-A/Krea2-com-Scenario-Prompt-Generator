@@ -70,7 +70,7 @@
 <script>
 const get = id => document.getElementById(id);
 const value = id => get(id).value.trim();
-let capable = false, current = {}, active = false, opening = false, submitting = false, revision = 0;
+let capable = false, current = {}, active = false, opening = new URLSearchParams(location.search).has('first'), submitting = false, revision = 0;
 const managedIds = ['runtime','managed','hf','ms'];
 async function request(path, data) {
   const r = await fetch(path, data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {});

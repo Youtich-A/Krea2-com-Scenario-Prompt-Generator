@@ -13,11 +13,8 @@ import zipfile
 from importlib.metadata import distribution
 from pathlib import Path
 
-from check_release import (DEPENDENCY_LICENSES, NAME, ROOT, SOURCE_FILES, WINDOWS_DOCS, WINDOWS_FILES,
+from check_release import (DEPENDENCY_LICENSES, NAME, PAYLOADS, ROOT, SOURCE_FILES, WINDOWS_DOCS, WINDOWS_FILES,
                            audit_content, check_source, check_zip)
-
-PAYLOADS = ("web/setup.html", "web/studio.html", "resources/examples.json",
-            "integrations/K2ScenarioPrompt/__init__.py")
 
 
 def archive(path, entries):
